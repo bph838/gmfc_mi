@@ -136,3 +136,30 @@ a { color: var(--accent); }
   border-radius: 6px; padding: 0.3rem 0.55rem; font-size: 0.8rem; white-space: nowrap;
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
 }
+
+/* File selection */
+.dropzone {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem;
+  width: 100%; max-width: 640px; min-height: 200px; padding: 2rem; margin-bottom: 0.75rem;
+  border: 2px dashed var(--border); border-radius: 10px; background: var(--surface); color: var(--text);
+  text-align: center;
+}
+.dropzone span { color: var(--muted); }
+.dropzone:hover, .dropzone:focus-visible { border-color: var(--accent); }
+.drop-overlay {
+  position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
+  background: rgb(0 0 0 / 0.35); pointer-events: none;
+}
+.drop-overlay > div {
+  padding: 1.5rem 2rem; border: 2px dashed var(--accent); border-radius: 10px;
+  background: var(--surface); color: var(--text); font-weight: 600;
+}
+.drop-overlay[hidden] { display: none; }
+.nav[hidden] { display: none; }
+main.is-landing { max-width: none; }
+.landing {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: calc(100vh - 12rem); text-align: center;
+}
+.landing .muted { max-width: 640px; }

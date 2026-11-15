@@ -1,5 +1,6 @@
 // GMFC Management Information - local server.
-// Serves the browser app from ./public and exposes the newest CSV in ./.members.
+// Serves the browser app from ./public. Member data is never read by the server:
+// the user chooses a CSV in the browser and it is processed there.
 // No external dependencies: run with `node server.js` (or `npm start`).
 
 const http = require('http');
@@ -8,9 +9,7 @@ const path = require('path');
 
 const HOST = '127.0.0.1'; // local only - member data must not be exposed on the network
 const PORT = Number(process.env.PORT) || 3000;
-const ROOT = __dirname;
-const PUBLIC_DIR = path.join(ROOT, 'public');
-const MEMBERS_DIR = path.join(ROOT, '.members');
+const PUBLIC_DIR = path.join(__dirname, 'public');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -21,39 +20,6 @@ const MIME = {
   '.png': 'image/png',
   '.ico': 'image/x-icon',
 };
-
-/** Return the most recently modified .csv file in the members directory, or null. */
-function findLatestCsv() {
-  if (!fs.existsSync(MEMBERS_DIR)) return null;
-  const files = fs
-    .readdirSync(MEMBERS_DIR, { withFileTypes: true })
-    .filter((e) => e.isFile() && e.name.toLowerCase().endsWith('.csv'))
-    .map((e) => {
-      const full = path.join(MEMBERS_DIR, e.name);
-      return { name: e.name, full, mtime: fs.statSync(full).mtime };
-    })
-    .sort((a, b) => b.mtime - a.mtime);
-  return files[0] || null;
-}
-
-function sendJson(res, status, body) {
-  res.writeHead(status, { 'Content-Type': MIME['.json'], 'Cache-Control': 'no-store' });
-  res.end(JSON.stringify(body));
-}
-
-function handleLatestMembers(res) {
-  try {
-    const latest = findLatestCsv();
-    if (!latest) {
-      return sendJson(res, 404, { error: `No CSV files found in ${MEMBERS_DIR}` });
-    }
-    let csv = fs.readFileSync(latest.full, 'utf8');
-    if (csv.charCodeAt(0) === 0xfeff) csv = csv.slice(1); // strip BOM
-    sendJson(res, 200, { file: latest.name, modified: latest.mtime.toISOString(), csv });
-  } catch (err) {
-    sendJson(res, 500, { error: err.message });
-  }
-}
 
 function serveStatic(urlPath, res) {
   const rel = urlPath === '/' ? 'index.html' : decodeURIComponent(urlPath).replace(/^\/+/, '');
@@ -81,7 +47,6 @@ const server = http.createServer((req, res) => {
     res.writeHead(405);
     return res.end('Method not allowed');
   }
-  if (pathname === '/api/members/latest') return handleLatestMembers(res);
   serveStatic(pathname, res);
 });
 
@@ -97,9 +62,7 @@ function openBrowser(url) {
 
 server.listen(PORT, HOST, () => {
   const url = `http://${HOST}:${PORT}`;
-  const latest = findLatestCsv();
   console.log(`GMFC MI running at ${url}`);
-  console.log(latest ? `Latest members file: ${latest.name}` : `No CSV found in ${MEMBERS_DIR}`);
   if (process.argv.includes('--open')) openBrowser(url);
 });
 

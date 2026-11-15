@@ -1,19 +1,51 @@
-// Data access layer: fetches the latest members CSV from the local server
-// and turns it into a dataset the views can use.
+// Data access layer: reads a members CSV chosen by the user (file picker or
+// drag and drop), checks it is a membership export, and turns it into a dataset
+// the views can use. The file is read in the browser and never uploaded or stored.
 
 import { parseCsv } from './csv.js';
 
-export async function loadLatestMembers() {
-  const res = await fetch('/api/members/latest');
-  const body = await res.json();
-  if (!res.ok) throw new Error(body.error || `Request failed (${res.status})`);
+/** Columns the views rely on. A file without all of these is not a members export. */
+export const REQUIRED_COLUMNS = [
+  'First name',
+  'Last name',
+  'Date of birth',
+  'Email',
+  'Membership',
+  'Membership state',
+  'Member since',
+  'Expires on',
+];
 
-  const { headers, rows } = parseCsv(body.csv);
+const MAX_BYTES = 20 * 1024 * 1024;
+
+/** Read and validate a File. Throws an Error with a user-facing message if it is rejected. */
+export async function loadMembersFile(file) {
+  if (!file) throw new Error('No file selected.');
+  if (!/\.csv$/i.test(file.name)) {
+    throw new Error(`"${file.name}" is not a CSV file. Please choose a .csv membership export.`);
+  }
+  if (file.size === 0) throw new Error(`"${file.name}" is empty.`);
+  if (file.size > MAX_BYTES) throw new Error(`"${file.name}" is too large to be a membership export.`);
+
+  let text = await file.text();
+  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1); // strip BOM
+  if (text.includes('\u0000')) throw new Error(`"${file.name}" is not a text CSV file.`);
+
+  const { headers, rows } = parseCsv(text);
+  const missing = REQUIRED_COLUMNS.filter((c) => !headers.includes(c));
+  if (missing.length) {
+    throw new Error(
+      `"${file.name}" doesn't look like a GMFC membership export. Missing column${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}.`
+    );
+  }
+  const members = rows.filter((r) => Object.values(r).some((v) => v !== ''));
+  if (!members.length) throw new Error(`"${file.name}" has the right columns but no member records.`);
+
   return {
-    file: body.file,
-    modified: new Date(body.modified),
+    file: file.name,
+    modified: new Date(file.lastModified),
     headers,
-    members: rows,
+    members,
   };
 }
 
