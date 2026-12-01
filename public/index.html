@@ -1,24 +1,49 @@
 <!doctype html>
 <html lang="en-GB">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
-  <title>Gordano Model Flying Club Management Information</title>
-  <link rel="stylesheet" href="/css/styles.css">
-</head>
-<body>
-  <header class="topbar">
-    <div>
-      <h1>Gordano Model Flying Club Management Information</h1>
-      <div class="muted" id="source-info"></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="robots"
+      content="noindex, nofollow, noarchive, nosnippet, noimageindex"
+    />
+    <title>Gordano Model Flying Club Management Information</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="https://siteimages.gmfc.uk/favicon/favicon-96x96.png"
+      sizes="96x96"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="https://siteimages.gmfc.uk/favicon/favicon.svg"
+    />
+    <link
+      rel="shortcut icon"
+      href="https://siteimages.gmfc.uk/favicon/favicon.ico"
+    />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="https://siteimages.gmfc.uk/favicon/apple-touch-icon.png"
+    />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>Gordano Model Flying Club Management Information</h1>
+        <div class="muted" id="source-info"></div>
+      </div>
+      <button id="choose-file" type="button">Choose CSV file</button>
+      <input id="file-input" type="file" accept=".csv,text/csv" hidden />
+    </header>
+    <nav id="nav" class="nav"></nav>
+    <main id="main"></main>
+    <div id="drop-overlay" class="drop-overlay" hidden>
+      <div>Drop the members CSV to load it</div>
     </div>
-    <button id="choose-file" type="button">Choose CSV file</button>
-    <input id="file-input" type="file" accept=".csv,text/csv" hidden>
-  </header>
-  <nav id="nav" class="nav"></nav>
-  <main id="main"></main>
-  <div id="drop-overlay" class="drop-overlay" hidden><div>Drop the members CSV to load it</div></div>
-  <script type="module" src="/js/app.js"></script>
-</body>
+    <script type="module" src="/js/app.js"></script>
+  </body>
 </html>
