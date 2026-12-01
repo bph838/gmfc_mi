@@ -8,7 +8,8 @@
     "start": "node server.js",
     "open": "node server.js --open",
     "dev": "node --watch server.js",
-    "check": "node --check server.js"
+    "check": "node --check server.js",
+    "deploy": "npx wrangler deploy"
   },
   "engines": {
     "node": ">=18"

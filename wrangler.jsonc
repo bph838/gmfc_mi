@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gmfc-mi",
+  "compatibility_date": "2026-12-01",
+  // Static site only: member CSVs are processed in the browser and never reach Cloudflare.
+  "assets": {
+    "directory": "./public"
+  },
+  "routes": [{ "pattern": "mi.gmfc.uk", "custom_domain": true }]
+}

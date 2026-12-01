@@ -36,6 +36,7 @@ function serveStatic(urlPath, res) {
     res.writeHead(200, {
       'Content-Type': MIME[path.extname(full).toLowerCase()] || 'application/octet-stream',
       'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex, nofollow, noarchive, nosnippet, noimageindex',
     });
     res.end(data);
   });
